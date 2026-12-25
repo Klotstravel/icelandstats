@@ -36,6 +36,7 @@ DATASETS = {
     'temp': 'temperature.csv',
     'electricity': 'electricity.csv',
     'whales': 'whales.csv',
+    'forecast': 'forecast.csv',
 }
 
 THEME = """
