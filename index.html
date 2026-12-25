@@ -173,18 +173,18 @@ body{margin:0;padding:20px 16px 40px;background:var(--color-bg)}
 .is-mu .down{color:var(--color-bad)}
 .is-mu .up{color:var(--color-ok)}
 .is-cp .sum{font-weight:var(--cds-font-weight-medium);border-top:2px solid var(--color-border-line)}
-.is-v49,.is-tr,.is-fr{display:grid;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--color-border-line)}
+.is-v49,.is-trf,.is-fr{display:grid;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--color-border-line)}
 .is-v49{grid-template-columns:56px 110px 80px}
-.is-tr{grid-template-columns:48px 110px 80px 90px 90px}
+.is-trf{grid-template-columns:48px 110px 80px 90px 90px}
 .is-fr{grid-template-columns:minmax(210px,1.6fr) repeat(8,74px)}
 .is-tbl-v49{min-width:260px;max-width:420px}.is-tbl-tr{min-width:440px}.is-tbl-fr{min-width:830px}
 .is-v49.h,.is-tr.h,.is-fr.h{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);align-items:end}
 .is-v49.h > div,.is-tr.h > div,.is-fr.h > div{white-space:normal !important;line-height:1.2}
-.is-v49 > div:nth-child(n+2),.is-tr > div:nth-child(n+2),.is-fr > div:nth-child(n+2){text-align:right;white-space:nowrap}
-.is-v49 > div:nth-child(1),.is-tr > div:nth-child(1),.is-fr > div:nth-child(1){position:sticky;left:0;background:var(--color-panel);z-index:1;box-shadow:6px 0 0 var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.is-v49 > div:nth-child(n+2),.is-trf > div:nth-child(n+2),.is-fr > div:nth-child(n+2){text-align:right;white-space:nowrap}
+.is-v49 > div:nth-child(1),.is-trf > div:nth-child(1),.is-fr > div:nth-child(1){position:sticky;left:0;background:var(--color-panel);z-index:1;box-shadow:6px 0 0 var(--color-panel);font-weight:var(--cds-font-weight-medium)}
 .is-fr > div:nth-child(1) small{display:block;color:var(--color-fg-muted);font-weight:normal}
-.is-v49 .p,.is-tr .p,.is-fr .p{color:var(--color-fg-muted)}
-.is-v49 .up,.is-tr .up{color:var(--color-ok)}.is-v49 .down,.is-tr .down{color:var(--color-bad)}
+.is-v49 .p,.is-trf .p,.is-fr .p{color:var(--color-fg-muted)}
+.is-v49 .up,.is-trf .up{color:var(--color-ok)}.is-v49 .down,.is-trf .down{color:var(--color-bad)}
 .is-fr .avg{font-weight:var(--cds-font-weight-medium)}
 .is-hb{display:grid;grid-template-columns:minmax(120px,240px) 1fr 76px;gap:8px;align-items:center;padding:3px 0}
 .is-hb .bar{height:14px;border-radius:3px;background:var(--cds-chart-muted);overflow:hidden}
@@ -395,7 +395,7 @@ body{margin:0;padding:20px 16px 40px;background:var(--color-bg)}
       <h3 class="is-h3">По годам</h3>
       <div class="is-tw">
         <div class="is-tbl is-tbl-tr">
-          <div class="is-tr h"><div>Год</div><div>Машин в сутки</div><div>Изм.</div><div>В июле</div><div>В январе</div></div>
+          <div class="is-trf h"><div>Год</div><div>Машин в сутки</div><div>Изм.</div><div>В июле</div><div>В январе</div></div>
           <div data-draw="ttable" data-source="traffic"></div>
         </div>
       </div>
@@ -2117,7 +2117,7 @@ dash.draw('ttable', el => {
   const m = isTMap(); el.replaceChildren(); if (!m) { el.textContent = '—'; return; }
   const ys = [...m.keys()].sort((a, b) => b - a);
   ys.forEach(y => { const a = m.get(y), p = m.get(y - 1); if (a[0] == null && a.slice(1).every(v => v == null)) return;
-    const tr = document.createElement('div'); tr.className = 'is-tr';
+    const tr = document.createElement('div'); tr.className = 'is-trf';
     isCell(tr, String(y)); isCell(tr, a[0] == null ? '—' : isTI(a[0]), a[0] == null ? 'p' : '');
     if (a[0] != null && p && p[0] != null && p[0] > 0) { const ch = (a[0] / p[0] - 1) * 100; isCell(tr, (ch > 0 ? '+' : ch < 0 ? '−' : '') + Math.abs(ch).toFixed(1).replace('.', ',') + '%', ch > 0 ? 'up' : (ch < 0 ? 'down' : 'p')); }
     else isCell(tr, '—', 'p');
