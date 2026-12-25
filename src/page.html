@@ -1073,25 +1073,30 @@ dash.draw('pytable', el => {
   if (s.status === 'error') { const p = document.createElement('p'); p.className = 'is-err'; p.textContent = 'Не удалось загрузить данные.'; el.appendChild(p); return; }
   if (s.status !== 'ok' || !s.data) { el.textContent = '—'; return; }
   const has = v => v !== null && v !== undefined && v !== '' && isFinite(+v);
-  const fN = v => has(v) ? d3.format(',')(Math.round(+v)).replace(/,/g, ' ') : '—';
+  const fN = v => has(v) ? d3.format(',')(Math.round(+v)).replace(/,/g, ' ') : '—';
   const fP = v => has(v) ? (+v).toFixed(1).replace('.', ',') + '%' : '—';
   const rows = s.data.slice().sort((a, b) => +b.year - +a.year);
   const byYear = new Map(rows.map(r => [+r.year, r]));
   (isState.pyall ? rows : rows.slice(0, 30)).forEach(r => {
     const tr = document.createElement('div'); tr.className = 'is-ty';
     const prev = byYear.get(+r.year - 1);
+    let ch = '—';
+    if (prev && has(prev.population) && +prev.population > 0) {
+      const d = +r.population - +prev.population, pc = d / +prev.population * 100;
+      ch = (d > 0 ? '+' : d < 0 ? '−' : '') + d3.format(',')(Math.abs(d)).replace(/,/g, ' ') + ' (' + (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toFixed(2).replace('.', ',') + '%)';
+    }
     const chg = f => {
       if (!prev || !has(prev[f]) || !has(r[f]) || +prev[f] <= 0) return '—';
       const d = +r[f] - +prev[f], pc = d / +prev[f] * 100;
       return (d > 0 ? '+' : d < 0 ? '−' : '') + d3.format(',')(Math.abs(d)).replace(/,/g, ' ') + ' (' + (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toFixed(2).replace('.', ',') + '%)';
     };
-    [[r.year, ''], [fN(r.population), ''], [chg('population'), 'p'], [fN(r.immigrants), ''], [fP(r.imm_share), 'p'], [chg('immigrants'), 'p'], [fN(r.foreigners), ''], [fP(r.for_share), 'p'], [chg('foreigners'), 'p']].forEach(([t, c]) => {
+    [[r.year, ''], [fN(r.population), ''], [ch, 'p'], [fN(r.immigrants), ''], [fP(r.imm_share), 'p'], [chg('immigrants'), 'p'], [fN(r.foreigners), ''], [fP(r.for_share), 'p'], [chg('foreigners'), 'p']].forEach(([t, c]) => {
       const td = document.createElement('div'); if (c) td.className = c; td.textContent = t; tr.appendChild(td);
     });
     el.appendChild(tr);
   });
 });
-window.isB = v => (+v).toFixed(1).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+window.isB = v => (+v).toFixed(1).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 window.isCell = (tr, text, cls) => { const td = document.createElement('div'); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; };
 dash.draw('gdptable', el => {
   const s = dash.data('gdp');
@@ -1102,10 +1107,10 @@ dash.draw('gdptable', el => {
     const tr = document.createElement('div'); tr.className = 'is-tg';
     const g = +r.growth;
     isCell(tr, String(r.year));
-    isCell(tr, d3.format(',')(Math.round(+r.gdp_bn)).replace(/,/g, ' '));
+    isCell(tr, d3.format(',')(Math.round(+r.gdp_bn)).replace(/,/g, ' '));
     isCell(tr, (g > 0 ? '+' : '') + g.toFixed(1).replace('.', ',') + '%', g > 0 ? 'up' : (g < 0 ? 'down' : ''));
     isCell(tr, (+r.gdp_per_capita_mln).toFixed(2).replace('.', ','));
-    isCell(tr, d3.format(',')(+r.mean_pop).replace(/,/g, ' '));
+    isCell(tr, d3.format(',')(+r.mean_pop).replace(/,/g, ' '));
     el.appendChild(tr);
   });
   const last = Math.max(...s.data.map(r => +r.year));
@@ -1193,7 +1198,7 @@ dash.draw('xtable', el => {
   });
 });
 window.isRK = window.isRK || {i: {ds: 'immig', mode: 'origin', year: null, all: false}, p: {ds: 'pop', mode: 'municipality', year: null, all: false}};
-window.isN = v => d3.format(',')(Math.round(+v)).replace(/,/g, ' ');
+window.isN = v => d3.format(',')(Math.round(+v)).replace(/,/g, ' ');
 window.isPct = v => isFinite(v) ? v.toFixed(1).replace('.', ',') + '%' : '';
 window.isRkRows = function(k) {
   const c = isRK[k], s = dash.data(c.ds);
@@ -1690,7 +1695,6 @@ window.isTempBars = function(el, o) {
     .on('pointerleave', () => { tip.hidden = true; });
 };
 window.isTDay = '#e07b39';
-
 document.querySelectorAll('.is-yb[data-cmet]').forEach(btn => btn.addEventListener('click', () => {
   isState.cmet = btn.dataset.cmet;
   document.querySelectorAll('.is-yb[data-cmet]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cmet === isState.cmet ? 'true' : 'false'));
