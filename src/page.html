@@ -217,13 +217,13 @@
   <details class="is-card" id="cruise-by-year">
     <summary><h2 class="is-h">Круизные туристы в порту Рейкьявика, по годам</h2></summary>
     <div class="is-body">
-    <p class="is-take">В 2024 году — <b data-draw="cr2024" data-source="cruise" data-field="passengers" data-where="year=2024">—</b> пассажиров и <b data-draw="cr2024s" data-source="cruise" data-field="ship_arrivals" data-where="year=2024">—</b> заходов лайнеров. Рекорд — <b data-draw="crpeakv" data-source="cruise_peak" data-field="passengers" data-row="0">—</b> в <b data-draw="crpeaky" data-source="cruise_peak" data-field="year" data-row="0">—</b> году.</p>
+    <p class="is-take">В <span data-draw="crlasty" data-source="cruise" data-field="year">—</span> году — <b data-draw="cr2024" data-source="cruise" data-field="passengers" data-where="year=2026">—</b> пассажиров и <b data-draw="cr2024s" data-source="cruise" data-field="ship_arrivals" data-where="year=2026">—</b> заходов лайнеров (<span data-draw="crsrc" data-source="cruise" data-field="source">—</span>). Рекорд по таблице Statistics Iceland — <b data-draw="crpeakv" data-source="cruise_peak" data-field="passengers" data-row="0">—</b> в <b data-draw="crpeaky" data-source="cruise_peak" data-field="year" data-row="0">—</b> году.</p>
     <div class="is-yearbar" role="group" aria-label="Показатель">
       <button type="button" class="is-yb" data-cmode="v" aria-pressed="true">Пассажиры</button>
       <button type="button" class="is-yb" data-cmode="ships" aria-pressed="false">Заходы лайнеров</button>
     </div>
     <div class="is-chart" data-draw="cruisechart" data-source="cruise"></div>
-    <p class="is-note">Показаны годы с 2004-го. Источник: Statistics Iceland, таблица SAM02002 (с 2008 года — данные порта Faxaflóahafnir). Только иностранные пассажиры круизных лайнеров в Рейкьявике; заходы в Акюрейри, Исафьордюр, Сейдисфьордюр и другие порты сюда не входят. Круизных пассажиров считают как туристов одного дня, в цифры аэропорта Кеблавик они не попадают. Данных за 2025 год в таблице пока нет.</p>
+    <p class="is-note">Показаны годы с 2004-го. Источник: Statistics Iceland, таблица SAM02002 (с 2008 года — данные порта Faxaflóahafnir). Только иностранные пассажиры круизных лайнеров в Рейкьявике; заходы в Акюрейри, Исафьордюр, Сейдисфьордюр и другие порты сюда не входят. Круизных пассажиров считают как туристов одного дня, в цифры аэропорта Кеблавик они не попадают. 2025 и 2026 годы (светлые столбцы) — данные порта Faxaflóahafnir из новостей (mbl.is, 7 ноября 2026 года): в таблице SAM02002 этих лет пока нет. Порт считает всех пассажиров лайнеров, в том числе тех, кто начинает или заканчивает круиз в Рейкьявике, поэтому методика может немного отличаться от таблицы; число заходов за 2024 год у порта и в таблице одинаковое (259).</p>
     </div>
   </details>
 
@@ -642,7 +642,7 @@
           <div data-draw="shtable" data-source="salmon"></div>
         </div>
       </div>
-      <p class="is-note">Лосось — сколько поймано за год, штук; на удочку всё больше рыбы отпускают обратно (в скобках — доля от пойманной на удочку). Охота — сколько животных и птиц добыто за год: северные олени (живут только на востоке, охота по квотам), тупики, тундряные куропатки, гуси (серые и короткоклювые), песцы. «—» — данных нет. Данные по 2022 год. Источник: Statistics Iceland, таблицы LAN10302 и LAN10303.</p>
+      <p class="is-note">Лосось — сколько поймано за год, штук; на удочку всё больше рыбы отпускают обратно (в скобках — доля от пойманной на удочку). Охота — сколько животных и птиц добыто за год: северные олени (живут только на востоке, охота по квотам), тупики, тундряные куропатки, гуси (серые и короткоклювые), песцы. «—» — данных нет. Охота — по 2022 год. Лосось: 1974–2022 — Statistics Iceland, таблица LAN10302; 2023–2025 — отчёт Института морских и пресноводных исследований Исландии (Hafrannsóknastofnun) «Lax- og silungsveiði 2025», таблица 5; 2026* — предварительно, только на удочку, около 46 300 рыб (сообщение института 23 октября 2026 года). Охота: Statistics Iceland, таблица LAN10303.</p>
     </div>
   </details>
 
@@ -755,21 +755,28 @@ dash.draw('yearchart', el => {
 });
 dash.calc('cruise_peak', {
   title: 'Рекордный год круизов',
-  description: 'Год с наибольшим числом круизных пассажиров в Рейкьявике.',
+  description: 'Год с наибольшим числом круизных пассажиров в Рейкьявике по таблице SAM02002 (без данных порта из новостей).',
   inputs: ['cruise'],
   fn: (cruise) => {
-    const r = cruise.map(d => ({year: String(d.year), passengers: +d.passengers})).sort((a,b)=>b.passengers-a.passengers)[0];
+    const r = cruise.filter(d => d.source !== 'port').map(d => ({year: String(d.year), passengers: +d.passengers})).sort((a,b)=>b.passengers-a.passengers)[0];
     return r ? [r] : [];
   }
 });
+window.isCrLast = s => (s.status === 'ok' && s.data.length) ? s.data.reduce((a, d) => +d.year > +a.year ? d : a) : null;
+dash.draw('crlasty', el => {
+  const r = isCrLast(dash.data('cruise'));
+  el.textContent = r ? String(r.year) : '—';
+});
+dash.draw('crsrc', el => {
+  const r = isCrLast(dash.data('cruise'));
+  el.textContent = r ? (r.source === 'port' ? 'данные порта Faxaflóahafnir' : 'Statistics Iceland') : '—';
+});
 dash.draw('cr2024', el => {
-  const s = dash.data('cruise');
-  const r = s.status === 'ok' ? s.data.find(d => String(d.year) === '2024') : null;
+  const r = isCrLast(dash.data('cruise'));
   el.textContent = r ? isFmt(r.passengers) : '—';
 });
 dash.draw('cr2024s', el => {
-  const s = dash.data('cruise');
-  const r = s.status === 'ok' ? s.data.find(d => String(d.year) === '2024') : null;
+  const r = isCrLast(dash.data('cruise'));
   el.textContent = r ? String(+r.ship_arrivals) : '—';
 });
 dash.draw('crpeakv', el => {
@@ -787,7 +794,7 @@ dash.draw('cruisechart', el => {
   if (s.status === 'error') { const p=document.createElement('p'); p.className='is-err'; p.textContent='Не удалось загрузить данные по круизам.'; el.appendChild(p); return; }
   if (s.status !== 'ok') { el.textContent = '—'; return; }
   const mode = isState.cmode || 'v';
-  const rows = s.data.filter(d => +d.year >= 2004).map(d => ({year: String(d.year), v: +d.passengers, ships: +d.ship_arrivals}));
+  const rows = s.data.filter(d => +d.year >= 2004).map(d => ({year: String(d.year), v: +d.passengers, ships: +d.ship_arrivals, port: d.source === 'port'}));
   const val = d => mode === 'ships' ? d.ships : d.v;
   const fmt = v => mode === 'ships' ? String(v) : isNum(v, 1e3);
   const W = Math.max(280, el.clientWidth), H = 340;
@@ -796,7 +803,7 @@ dash.draw('cruisechart', el => {
   const x = d3.scaleBand().domain(rows.map(d=>d.year)).range([m.left, W-m.right]).padding(0.2);
   const y = d3.scaleLinear().domain([0, d3.max(rows, val)]).nice().range([H-m.bottom, m.top]);
   const svg = d3.select(el).append('svg').attr('width','100%').attr('viewBox',`0 0 ${W} ${H}`)
-    .attr('role','img').attr('aria-label', (mode === 'ships' ? 'Столбчатая диаграмма: число заходов круизных лайнеров' : 'Столбчатая диаграмма: иностранные пассажиры круизных лайнеров') + ' в порту Рейкьявика по годам с 2004 по 2024');
+    .attr('role','img').attr('aria-label', (mode === 'ships' ? 'Столбчатая диаграмма: число заходов круизных лайнеров' : 'Столбчатая диаграмма: иностранные пассажиры круизных лайнеров') + ' в порту Рейкьявика по годам с 2004 по ' + rows[rows.length - 1].year);
   svg.append('g').attr('transform',`translate(${m.left},0)`)
     .call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.left-m.right)).tickFormat(v => v===0?'0':(mode==='ships'?String(v):String(Math.round(v/1e3)))))
     .call(g=>g.select('.domain').remove())
@@ -809,7 +816,7 @@ dash.draw('cruisechart', el => {
   const bw = x.bandwidth(), r = Math.min(3, bw/2);
   svg.append('g').selectAll('path').data(rows).join('path')
     .attr('d', d => { const x0=x(d.year), y0=Math.min(y(val(d)), y(0)-0.5); return `M${x0},${y(0)}V${y0+r}Q${x0},${y0} ${x0+r},${y0}H${x0+bw-r}Q${x0+bw},${y0} ${x0+bw},${y0+r}V${y(0)}Z`; })
-    .style('fill', dash.colors[0]);
+    .style('fill', dash.colors[0]).style('fill-opacity', d => d.port ? 0.45 : 1);
   const lab = svg.append('g').style('font-size','11px').style('font-variant-numeric','tabular-nums').style('fill','var(--color-fg)');
   rows.forEach(d => {
     const cx = x(d.year)+bw/2, t = fmt(val(d)), yy = y(val(d));
@@ -832,7 +839,9 @@ dash.draw('cruisechart', el => {
       const l1=document.createElement('div'); l1.textContent = d.year;
       const l2=document.createElement('div'); l2.textContent = d3.format(',')(d.v).replace(/,/g,' ') + ' пассажиров';
       const l3=document.createElement('div'); l3.textContent = d.ships + ' заходов лайнеров';
-      tip.append(l1,l2,l3); tip.hidden=false;
+      tip.append(l1,l2,l3);
+      if (d.port) { const l4=document.createElement('div'); l4.textContent = 'данные порта Faxaflóahafnir'; tip.append(l4); }
+      tip.hidden=false;
       const [px,py] = d3.pointer(ev, el); const tw = tip.offsetWidth;
       tip.style.left = Math.min(Math.max(0, px-tw/2), el.clientWidth-tw) + 'px';
       tip.style.top = Math.max(0, py-70) + 'px';
@@ -1811,8 +1820,8 @@ dash.draw('shtable', el => {
   const f = v => (v === '' || v == null || !isFinite(+v)) ? '—' : isTI(v);
   s.data.slice().sort((a, b) => +b.year - +a.year).forEach(d => {
     const tr = document.createElement('div'); tr.className = 'is-sh';
-    isCell(tr, String(d.year)); isCell(tr, f(d.total)); isCell(tr, f(d.rod));
-    const rel = (d.released !== '' && +d.rod > 0) ? f(d.released) + ' (' + Math.round(+d.released / +d.rod * 100) + '%)' : '—';
+    isCell(tr, String(d.year) + (d.source === 'hafro_news' ? '*' : '')); isCell(tr, f(d.total)); isCell(tr, f(d.rod));
+    const rel = (d.released !== '' && d.released != null && +d.rod > 0) ? f(d.released) + ' (' + Math.round(+d.released / +d.rod * 100) + '%)' : '—';
     isCell(tr, rel, 'p'); isCell(tr, f(d.net));
     isCell(tr, f(d.reindeer)); isCell(tr, f(d.puffin)); isCell(tr, f(d.ptarmigan)); isCell(tr, f(d.goose)); isCell(tr, f(d.fox));
     el.appendChild(tr);
